@@ -29,7 +29,7 @@ void Tema1::Init() {
 	camera->SetPosition(glm::vec3(0, 0, 50));
 	camera->SetRotation(glm::vec3(0, 0, 0));
 	camera->Update();
-	GetCameraInput()->SetActive(false);
+	GetCameraInput()->SetActive(false);  // block camera movement through keyboard/mouse
 
 	glDisable(GL_DEPTH_TEST);
 
@@ -66,12 +66,12 @@ void Tema1::UpdateCardRow(vector<Card>& cards, float rowY, int skipIndex,
 		return;
 
 	float areaWidth = (float)window->GetResolution().x - 2.0f * AREA_MARGIN - 120.0f;
-	float spacing = CARD_SPACING;
+	float spacing = CARD_SPACING;  // spacing between 2 cards
 	if (n > 1 && n * CARD_WIDTH + (n - 1) * spacing > areaWidth)
-		spacing = (areaWidth - n * CARD_WIDTH) / (n - 1);
+		spacing = (areaWidth - n * CARD_WIDTH) / (n - 1);  // spacing lowers if not enough space
 
 	float totalWidth = n * CARD_WIDTH + (n - 1) * spacing;
-	float startX = AREA_MARGIN + (areaWidth - totalWidth) / 2.0f;
+	float startX = AREA_MARGIN + (areaWidth - totalWidth) / 2.0f;  // center cards
 
 	for (int i = 0; i < n; i++) {
 		cards[i].SetTargetPosition(glm::vec2(startX + i * (CARD_WIDTH + spacing), rowY));
@@ -290,7 +290,13 @@ void Tema1::DrawPlayerBoardCards() {
 		playerBoard[i].DrawCard(this);
 }
 
+void Tema1::DrawEnemyBoardCards() {
+	for (size_t i = 0; i < enemyBoard.size(); i++)
+		enemyBoard[i].DrawCard(this);
+}
+
 void Tema1::DrawPlayerHandCards() {
+	// render cards first so they stay in the background
 	for (size_t i = 0; i < playerHand.size(); i++) {
 		if ((i == hoveredCardIndex) || (isDragged && (int)i == selectedCardIndex))
 			continue;
@@ -298,13 +304,9 @@ void Tema1::DrawPlayerHandCards() {
 	}
 	if (hoveredCardIndex != -1)
 		playerHand[hoveredCardIndex].DrawCard(this);
+	// render the dragged card last so it's above all other when dragged
 	if (isDragged && selectedCardIndex != -1)
 		playerHand[selectedCardIndex].DrawCard(this);
-}
-
-void Tema1::DrawEnemyBoardCards() {
-	for (size_t i = 0; i < enemyBoard.size(); i++)
-		enemyBoard[i].DrawCard(this);
 }
 
 void Tema1::DrawEnemyHandCards() {
@@ -323,6 +325,7 @@ vector<int> Tema1::GetPlayableCardIndices() {
 }
 
 void Tema1::PlayEnemyCards() {
+	// keep playing cards onto board while there is room
 	while (enemyBoard.size() < MAX_BOARD) {
 		vector<int> playable = GetPlayableCardIndices();
 
@@ -338,6 +341,7 @@ void Tema1::PlayEnemyCards() {
 }
 
 void Tema1::FrameStart() {
+	// set background and clear previous frame buffers
 	glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
@@ -345,9 +349,10 @@ void Tema1::FrameStart() {
 void Tema1::Update(float deltaTimeSeconds) {
 	glm::ivec2 resolution = window->GetResolution();
 
-	gameOver.CheckHeroes(playerHero, enemyHero);
+	gameOver.CheckHeroes(playerHero, enemyHero); // check if it's game over
 	
 	if (!gameOver.IsOver()) {
+		// update turn timer
 		timer.Update(deltaTimeSeconds);
 		if (timer.IsExpired())
 			EndTurn();
@@ -355,12 +360,14 @@ void Tema1::Update(float deltaTimeSeconds) {
 		if (!isPlayerTurn) {
 			enemyTurnTime += deltaTimeSeconds;
 
+			// wait 2 seconds before playing cards from hand
 			if (!enemyHasPlayed && enemyTurnTime >= 2.0f) {
 				PlayEnemyCards();
 				enemyHasPlayed = true;
 			}
 			if (enemyHasPlayed) {
 				if (enemyAttackPending) {
+					// show arrow target for 1.5 seconds before damage
 					enemyArrowTimer += deltaTimeSeconds;
 					if (enemyArrowTimer >= 1.5f) {
 						EnemyExecuteAttack();
@@ -383,6 +390,7 @@ void Tema1::Update(float deltaTimeSeconds) {
 	playerDeck.UpdatePosition(resolution);
 	enemyDeck.UpdatePosition(resolution);
 
+	// skip alignment for the card being dragged
 	int draggedIndex = -1;
 	if (isDragged)
 		draggedIndex = selectedCardIndex;
@@ -392,7 +400,7 @@ void Tema1::Update(float deltaTimeSeconds) {
 	UpdateCardRow(enemyHand, resolution.y - 90.0f, -1, deltaTimeSeconds);
 	UpdateCardRow(enemyBoard, resolution.y - 205.0f, -1, deltaTimeSeconds);
 
-	// card hovered
+	// detect card hovered
 	hoveredCardIndex = -1;
 	if (isPlayerTurn && !isDragged) {
 		for (int i = playerHand.size() - 1; i >= 0; i--)
@@ -401,31 +409,34 @@ void Tema1::Update(float deltaTimeSeconds) {
 				break;
 			}
 	}
+
 	for (int i = 0; i < playerHand.size(); i++) {
-		float s = 1.0f;
+		float s = 1.0f; // scale for normal card
 
 		if (isDragged && i == selectedCardIndex)
-			s = 1.25f;
+			s = 1.25f; // scale for dragged + hovered card
 		else if (i == hoveredCardIndex)
-			s = 1.15f;
+			s = 1.15f; // scale for hovered card
 		playerHand[i].SetTargetScale(s);
 	}
+
 	for (int i = 0; i < playerBoard.size(); i++) {
 		float s = 1.0f;
 
 		if (i == attackerIndex)
-			s = 1.15f;
+			s = 1.15f; // scale for attacking card
 		playerBoard[i].SetTargetScale(s);
 	}
 
+	// render scene layer from back to front
 	game_board.DrawTable(this, resolution);
+
 	playerDeck.DrawDeck(this);
 	enemyDeck.DrawDeck(this);
 
 	playerHero.DrawHero(this, resolution);
 	playerHero.DrawHandCrystals(this);
 	playerHero.DrawHealth(this);
-
 	enemyHero.DrawHero(this, resolution);
 	enemyHero.DrawHealth(this);
 
@@ -444,8 +455,9 @@ void Tema1::Update(float deltaTimeSeconds) {
 }
 
 void Tema1::EndTurn() {
-	timer.Reset();
+	timer.Reset();  // reset 30-second timer
 
+	// clear all card selections
 	isDragged = false;
 	selectedCardIndex = -1;
 	attackerIndex = -1;
@@ -477,6 +489,7 @@ void Tema1::FrameEnd() {
 }
 
 void Tema1::HandleCardSelection(int mouseX, int mouseY) {
+	// card selection only for player
 	if (!isPlayerTurn)
 		return;
 
@@ -497,6 +510,7 @@ void Tema1::HandleCardSelection(int mouseX, int mouseY) {
 }
 
 void Tema1::UpdateDraggedCardPosition(int mouseX, int mouseY) {
+	// move the selected card so its center stays under the mouse cursor
 	if (isDragged && selectedCardIndex != -1) {
 		glm::ivec2 resolution = window->GetResolution();
 		float oglMouseY = (float)resolution.y - (float)mouseY;
@@ -563,7 +577,7 @@ bool Tema1::IsOverCard(Card& card, float x, float y) {
 }
 
 void Tema1::AttackCard(int targetCardIndex) {
-	// both cards take damage at the same time
+	// both cards take damage at the same time (player attacker + enemy target card)
 	Card& attackingCard = playerBoard[attackerIndex];
 	Card& attackedCard = enemyBoard[targetCardIndex];
 	int attackingDamage = attackingCard.GetAttackPoints();
@@ -573,14 +587,14 @@ void Tema1::AttackCard(int targetCardIndex) {
 	attackingCard.TakeDamage(attackedDamage);
 
 	attackingCard.SetCanAttack(false);
-
 	attackerIndex = -1;
+
 	RemoveDeadCards(playerBoard);
 	RemoveDeadCards(enemyBoard);
 }
 
 void Tema1::AttackHero() {
-	// hero has 0 attackPoints, so attacker takes no damage
+	// damage enemy hero; hero has 0 attackPoints, so attacker takes no damage
 	Card& attackingCard = playerBoard[attackerIndex];
 	int attackingDamage = attackingCard.GetAttackPoints();
 
@@ -631,6 +645,7 @@ void Tema1::RemoveDeadCards(vector<Card>& cards) {
 }
 
 void Tema1::DrawArrowAttack() {
+	// draw player attacking arrow
 	if (!isPlayerTurn || attackerIndex == -1 ||
 		gameOver.IsOver() || attackerIndex >= playerBoard.size())
 		return;
@@ -641,6 +656,7 @@ void Tema1::DrawArrowAttack() {
 }
 
 void Tema1::EnemyAttackPlayerCard(int attackerIndex, int targetIndex) {
+	// both cards take damage at the same time(enemy attacker + player target card)
 	Card& attackingCard = enemyBoard[attackerIndex];
 	Card& attackedCard = playerBoard[targetIndex];
 
@@ -649,14 +665,17 @@ void Tema1::EnemyAttackPlayerCard(int attackerIndex, int targetIndex) {
 
 	attackedCard.TakeDamage(attackingDamage);
 	attackingCard.TakeDamage(attackedDamage);
+
 	attackingCard.SetCanAttack(false);
 }
 
 void Tema1::EnemyAttackHeroCard(int attackerIndex) {
+	// damage player hero; hero has 0 attackPoints, so attacker takes no damage
 	Card& attackingCard = enemyBoard[attackerIndex];
-
 	int attackingDamage = attackingCard.GetAttackPoints();
+
 	playerHero.TakeDamage(attackingDamage);
+
 	attackingCard.SetCanAttack(false);
 }
 
@@ -677,6 +696,7 @@ bool Tema1::EnemyChooseAttack() {
 }
 
 void Tema1::EnemyExecuteAttack() {
+	// apply pending attack damage and remove destroyed cards
 	if (enemyAttackIndex >= 0 && enemyAttackIndex < enemyBoard.size()) {
 		if (enemyTargetIndex == playerBoard.size())
 			EnemyAttackHeroCard(enemyAttackIndex);
@@ -691,26 +711,29 @@ void Tema1::EnemyExecuteAttack() {
 }
 
 void Tema1::DrawEnemyAttackArrow() {
+	// draw enemy attack arrow
 	if (!enemyAttackPending || gameOver.IsOver() || enemyAttackIndex == -1)
 		return;
-
+	
+	// start center of the enemy attacking card
 	glm::vec2 cardPos = enemyBoard[enemyAttackIndex].GetPosition();
 	glm::vec2 start = cardPos + glm::vec2(CARD_WIDTH / 2.0f, CARD_HEIGHT / 2.0f);
 	glm::vec2 end;
 	if (enemyTargetIndex == playerBoard.size())
-		end = playerHero.GetCenter();
+		end = playerHero.GetCenter(); // end center of the player hero card
 	else if (enemyTargetIndex != -1) {
+		// end center of the targeted player card
 		glm::vec2 targetPos = playerBoard[enemyTargetIndex].GetPosition();
 		end = targetPos + glm::vec2(CARD_WIDTH / 2.0f, CARD_HEIGHT / 2.0f);
 	}
 	else
 		return;
-	arrow.DrawArrow(this, start, end);
-		
+	arrow.DrawArrow(this, start, end);		
 }
 
 
 void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
+	// ignore mouse click once game is over
 	if (gameOver.IsOver())
 		return;
 
@@ -721,24 +744,28 @@ void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
 		if (isPlayerTurn && timer.CheckButtonClick(mouseX, mouseY, resolution))
 			EndTurn();
 
+		// drag card hand->board + board attack targeting
 		HandleCardSelection(mouseX, mouseY);
 		HandleAttackClick(mouseX, mouseY);
 	}
 }
 
 void Tema1::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
+	// stop tracking cursor movement once game is over
 	if (gameOver.IsOver())
 		return;
+
 	glm::ivec2 resolution = window->GetResolution();
 	mousePos = glm::vec2((float)mouseX, (float)(resolution.y - mouseY));
 	UpdateDraggedCardPosition(mouseX, mouseY);
 }
 
 void Tema1::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) {
+	// ignore button release once game is over
 	if (gameOver.IsOver())
 		return;
 
 	if (IS_BIT_SET(button, GLFW_MOUSE_BUTTON_LEFT) && isDragged) {
-		HandleCardRelease(mouseX, mouseY);
+		HandleCardRelease(mouseX, mouseY); // drop dragged card
 	}
 }

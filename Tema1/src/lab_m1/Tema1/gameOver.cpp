@@ -15,6 +15,7 @@ bool GameOver::IsOver() {
 }
 
 void GameOver::CheckHeroes(Hero& playerHero, Hero& enemyHero) {
+	// check if game is already over
 	if (isOver)
 		return;
 
@@ -28,6 +29,7 @@ void GameOver::CheckHeroes(Hero& playerHero, Hero& enemyHero) {
 }
 
 void GameOver::DrawRectangle(m1::Tema1* scene, const glm::vec2& center) {
+	// draw center banner (green -> player win, red -> enemy win)
 	glm::vec2 size = glm::vec2(400.0f, 150.0f);
 	glm::vec2 position = center - size / 2.0f;
 
@@ -38,12 +40,14 @@ void GameOver::DrawRectangle(m1::Tema1* scene, const glm::vec2& center) {
 		color = Colors::WIN_COLOR;
 	else
 		color = Colors::LOSE_COLOR;
+
 	model_matrix = glm::translate(model_matrix, glm::vec3(position.x, position.y, 0.0f));
 	model_matrix = glm::scale(model_matrix, glm::vec3(size.x, size.y, 1.0f));
 	scene->RenderSquare(model_matrix, color);
 }
 
 void GameOver::DrawSymbol(m1::Tema1* scene, const glm::vec2& center) {
+	// draw emblem inside the banner
 	float symbolSize = 100.0f;
 	float posX = center.x - symbolSize / 2.0f;
 	float posY = center.y - symbolSize / 2.0f;

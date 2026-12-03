@@ -9,6 +9,7 @@ Timer::Timer() : duration(30.0f), timeLeft(30.0f) {}
 Timer::~Timer() {}
 
 void Timer::Update(float deltaTimeSeconds) {
+	// decrease time (down until 0)
 	if (timeLeft > 0.0f) {
 		timeLeft -= deltaTimeSeconds;
 		if (timeLeft < 0.0f)
@@ -17,6 +18,7 @@ void Timer::Update(float deltaTimeSeconds) {
 }
 
 void Timer::Reset() {
+	// restore timer to 30 seconds
 	timeLeft = duration;
 }
 
@@ -42,6 +44,7 @@ void Timer::DrawTimerBackground(m1::Tema1* scene, const glm::ivec2& resolution) 
 }
 
 void Timer::DrawTimerBar(m1::Tema1* scene, const glm::ivec2& resolution) {
+	// shrinking bar proportional to (timeLeft / duration)
 	float width = 100.0f;
 	float heigth = 50.0f;
 
@@ -55,6 +58,7 @@ void Timer::DrawTimerBar(m1::Tema1* scene, const glm::ivec2& resolution) {
 	foregroundMatrix = glm::scale(foregroundMatrix, glm::vec3(width * timeRatio, heigth, 1.0f));
 
 	glm::vec3 barColor;
+	// switch bar color from green to red when less than 5 seconds
 	if (timeLeft < 5.0f)
 		barColor = Colors::TIMER_BAR_CRTICAL_COLOR;
 	else
@@ -69,6 +73,7 @@ void Timer::DrawTimer(m1::Tema1* scene, const glm::ivec2& resolution) {
 }
 
 void Timer::DrawButton(m1::Tema1* scene, const glm::ivec2& resolution) {
+	// render EndTurn button below timer
 	float width = 100.0f;
 	float heigth = 50.0f;
 

@@ -22,6 +22,7 @@ Card Deck::CreateRandomCard() {
 }
 
 void Deck::FillDeck(int numCards) {
+	// populate the deck vector with 'numCards'
 	for (int i = 0; i < numCards; i++)
 		cards.push_back(CreateRandomCard());
 }
@@ -33,6 +34,7 @@ bool Deck::IsEmpty() {
 }
 
 glm::vec2 Deck::GetCardSpawnPosition() {
+	// compute center spwan coordinates so drawn cards animate smoothly
 	float cardWidth = 100.0f;
 	float cardHeight = 80.0f;
 	float x = position.x + (size.x - cardWidth) / 2.0f;
@@ -69,6 +71,7 @@ void Deck::RenderRectangle(m1::Tema1* scene, const glm::vec2& pos,
 }
 
 void Deck::RenderDeckLayer(m1::Tema1* scene, float offset) {
+	// draw card layer shifted down-left by offset (black border + deck color)
 	glm::vec2 layerPosition = position - glm::vec2(offset, offset);
 	glm::vec2 border = glm::vec2(4.0f, 4.0f);
 	glm::vec2 innerSize = size - 2.0f * border;

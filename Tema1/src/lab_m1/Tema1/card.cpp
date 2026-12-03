@@ -20,6 +20,7 @@ void Card::RenderCard(m1::Tema1* scene, const glm::vec3& cardColor) {
 }
 
 void Card::RenderCardSymbol(m1::Tema1* scene) {
+	// render a white symbol (shape 0-3) on the right side of the card
 	glm::vec2 symbolSize = glm::vec2(20.0f, 20.0f);
 	glm::vec2 offset = glm::vec2(75.0f, size.y / 2.0f - 10.0f);
 	glm::mat4 model_matrix = GetBaseMatrix();
@@ -32,6 +33,7 @@ void Card::RenderCardSymbol(m1::Tema1* scene) {
 
 void Card::RenderCardStatShape(m1::Tema1* scene, int shapeType, const glm::vec3& color,
 	const glm::vec2& offset, const glm::vec2& statSize) {
+	// helper to draw icon shape for stats
 	glm::mat4 model_matrix = GetBaseMatrix();
 
 	model_matrix = glm::translate(model_matrix, glm::vec3(position.x + offset.x,
@@ -41,26 +43,27 @@ void Card::RenderCardStatShape(m1::Tema1* scene, int shapeType, const glm::vec3&
 }
 
 void Card::DrawCardStats(m1::Tema1* scene) {
+	// 3 rows of icons for cost, attackPoints and healthPoints
 	glm::vec2 statSize = glm::vec2(10.0f, 10.0f);
 	glm::vec3 color;
 	glm::vec2 offset;
 
 	for (int i = 0; i < handCost; i++) {
-		// handcost -> circles
+		// handcost -> blue circles
 		color = Colors::BLUE;
 		offset = glm::vec2(8.0f + i * 13.0f, size.y - 18.0f);
 
 		RenderCardStatShape(scene, 1, color, offset, statSize);
 	}
 	for (int i = 0; i < attackPoints; i++) {
-		// attackPoints -> swords
+		// attackPoints -> red swords
 		color = Colors::RED;
 		offset = glm::vec2(8.0f + i * 13.0f, size.y / 2.0f - 5.0f);
 
 		RenderCardStatShape(scene, 5, color, offset, statSize);
 	}
 	for (int i = 0; i < healthPoints; i++) {
-		// healthPoints -> hearts
+		// healthPoints -> green hearts
 		color = Colors::GREEN;
 		offset = glm::vec2(8.0f + i * 13.0f, 8.0f);
 
@@ -69,6 +72,7 @@ void Card::DrawCardStats(m1::Tema1* scene) {
 }
 
 void Card::DrawOutline(m1::Tema1* scene) {
+	// cyan outline -> ready for attack (render a slightly larger rectangle behind the card)
 	float thickness = 3.0f;
 	float outlineX = position.x - thickness;
 	float outlineY = position.y - thickness;
@@ -89,13 +93,13 @@ void Card::DrawCard(m1::Tema1* scene) {
 	if (canAttack)
 		DrawOutline(scene);
 	if (cardType == 0)
-		cardColor = Colors::CARD_RED;
+		cardColor = Colors::CARD_RED; // triangle type card
 	else if (cardType == 1)
-		cardColor = Colors::CARD_BLUE;
+		cardColor = Colors::CARD_BLUE; // circle type card
 	else if (cardType == 2)
-		cardColor = Colors::CARD_GREEN;
+		cardColor = Colors::CARD_GREEN; // diamond type card
 	else
-		cardColor = Colors::CARD_YELLOW;
+		cardColor = Colors::CARD_YELLOW; // star type card
 
 	RenderCard(scene, cardColor);
 	RenderCardSymbol(scene);
@@ -103,6 +107,7 @@ void Card::DrawCard(m1::Tema1* scene) {
 }
 
 void Card::DrawCardBack(m1::Tema1* scene) {
+	// face-down enemy hand card
 	RenderCard(scene, Colors::ENEMY_CARD);
 
 	glm::vec2 innerOffset = glm::vec2(10.0f, 10.0f);
@@ -162,6 +167,7 @@ void Card::SetCanAttack(bool value) {
 }
 
 void Card::UpdateAnimation(float deltaTimeSeconds) {
+	// move constantly at constant speed (800px/s) toward targetPosition
 	glm::vec2 diff = targetPosition - position;
 	float distance = glm::length(diff);
 	float step = 800.0f * deltaTimeSeconds;
@@ -177,6 +183,7 @@ void Card::SetTargetScale(float s) {
 }
 
 void Card::UpdateScale(float deltaTimeSeconds) {
+	// smoothly interpolate scale toward targetScale
 	float speed = 15.0f;
 	float step = speed * deltaTimeSeconds;
 

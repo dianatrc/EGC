@@ -10,6 +10,7 @@ Board::~Board() {}
 
 void Board::RenderRectangle(m1::Tema1* scene, const glm::vec2& position,
 	const glm::vec2& size, const glm::vec3& color) {
+	// helper to translate/scale into any colored rectangle
 	glm::mat4 model_matrix = glm::mat4(1.0f);
 
 	model_matrix = glm::translate(model_matrix, glm::vec3(position.x, position.y, 0.0f));
@@ -18,6 +19,7 @@ void Board::RenderRectangle(m1::Tema1* scene, const glm::vec2& position,
 }
 
 void Board::DrawBackground(m1::Tema1* scene, const glm::ivec2& resolution) {
+	// fill entire screen with board color
 	glm::vec2 background_pos = glm::vec2(0.0f, 0.0f); // starting position
 	glm::vec2 background_size = glm::vec2(resolution.x, resolution.y); // 100% of screen
 	glm::vec3 background_color = Colors::BOARD_BACKGROUND;
@@ -31,8 +33,8 @@ void Board::DrawEnemyHand(m1::Tema1* scene, const glm::ivec2& resolution) {
 	float margin = 50.0f;
 	float play_area_width = width - (2.0f * margin) - 120.0f;
 
-	glm::vec2 enemy_hand_pos = glm::vec2(margin, height - 90.0f); // starting position
-	glm::vec2 enemy_hand_size = glm::vec2(play_area_width, 80.0f); //!!
+	glm::vec2 enemy_hand_pos = glm::vec2(margin, height - 90.0f);
+	glm::vec2 enemy_hand_size = glm::vec2(play_area_width, 80.0f);
 	glm::vec3 enemy_hand_color = Colors::ENEMY_HAND_ZONE;
 
 	RenderRectangle(scene, enemy_hand_pos, enemy_hand_size, enemy_hand_color);
@@ -43,7 +45,7 @@ void Board::DrawPlayerHand(m1::Tema1* scene, const glm::ivec2& resolution) {
 	float margin = 50.0f;
 	float play_area_width = width - (2.0f * margin) - 120.0f;
 
-	glm::vec2 player_hand_pos = glm::vec2(margin, 10.0f); // starting position
+	glm::vec2 player_hand_pos = glm::vec2(margin, 10.0f);
 	glm::vec2 player_hand_size = glm::vec2(play_area_width, 80.0f);
 	glm::vec3 player_hand_color = Colors::PLAYER_HAND_ZONE;
 
@@ -56,7 +58,7 @@ void Board::DrawEnemyBoard(m1::Tema1* scene, const glm::ivec2& resolution) {
 	float margin = 50.0f;
 	float play_area_width = width - (2.0f * margin) - 120.0f;
 
-	glm::vec2 enemy_board_pos = glm::vec2(margin, height - 230.0f); // starting position
+	glm::vec2 enemy_board_pos = glm::vec2(margin, height - 230.0f);
 	glm::vec2 enemy_board_size = glm::vec2(play_area_width, 130.0f);
 	glm::vec3 enemy_board_color = Colors::ENEMY_BOARD;
 
@@ -68,7 +70,7 @@ void Board::DrawPlayerBoard(m1::Tema1* scene, const glm::ivec2& resolution) {
 	float margin = 50.0f;
 	float play_area_width = width - (2.0f * margin) - 120.0f;
 
-	glm::vec2 player_board_pos = glm::vec2(margin, 100.0f); // starting position
+	glm::vec2 player_board_pos = glm::vec2(margin, 100.0f);
 	glm::vec2 player_board_size = glm::vec2(play_area_width, 130.0f);
 	glm::vec3 player_board_color = Colors::PLAYER_BOARD;
 
@@ -82,7 +84,7 @@ void Board::DrawDecks(m1::Tema1* scene, const glm::ivec2& resolution) {
 	glm::vec2 deck_size = glm::vec2(90.0f, 130.0f);
 	float deck_x = width - margin - 100.0f;
 
-	glm::vec2 enemy_deck_pos = glm::vec2(deck_x, height - 230.0f); // starting position
+	glm::vec2 enemy_deck_pos = glm::vec2(deck_x, height - 230.0f);
 	glm::vec2 player_deck_pos = glm::vec2(deck_x, 100.0f);
 	glm::vec3 deck_color = Colors::DECK_COLOR;
 
@@ -94,6 +96,7 @@ void Board::DrawMiddleLine(m1::Tema1* scene, const glm::ivec2& resolution) {
 	float margin = 50.0f;
 	float lineHeight = 4.0f;
 	float play_area_width = (float)resolution.x - (2.0f * margin) - 120;
+
 	glm::vec2 line_pos = glm::vec2(margin, ((float)resolution.y - lineHeight) / 2.0f);
 	glm::vec2 line_size = glm::vec2(play_area_width, lineHeight);
 	glm::vec3 lineColor = Colors::WHITE;

@@ -29,6 +29,7 @@ void Hero::RenderHero(m1::Tema1* scene, const glm::vec3& heroColor, const glm::i
 }
 
 void Hero::DrawHero(m1::Tema1* scene, const glm::ivec2& resolution) {
+	// draw hero (blue -> player hero, red -> enemy hero)
 	glm::vec3 heroColor;
 
 	if (IsPlayerHero())
@@ -40,12 +41,13 @@ void Hero::DrawHero(m1::Tema1* scene, const glm::ivec2& resolution) {
 }
 
 void Hero::RenderHandCrystals(m1::Tema1* scene, const glm::vec3& crystalColor, int index) {
+	// draw a single crystal to the left of hero, moving leftward by index
 	float crystalSize = 10.0f;
 	float spacing = 5.0f;
 
 	float startX = position.x - 10.0f - crystalSize;
 	float x = startX - index * (crystalSize + spacing);
-	float y = position.y + (size.y - crystalSize) / 2.0f; // !!!!!
+	float y = position.y + (size.y - crystalSize) / 2.0f;
 
 	glm::mat4 model_matrix = glm::mat4(1.0f);
 
@@ -63,9 +65,9 @@ void Hero::DrawHandCrystals(m1::Tema1* scene) {
 		glm::vec3 crystalColor;
 
 		if (i < currentHand)
-			crystalColor = Colors::BLUE;
+			crystalColor = Colors::BLUE; // available crystals
 		else if (i < maxHand)
-			crystalColor = Colors::WHITE;
+			crystalColor = Colors::WHITE; // consumed crystals
 		else
 			crystalColor = Colors::BLACK;
 		RenderHandCrystals(scene, crystalColor, i);
@@ -73,6 +75,7 @@ void Hero::DrawHandCrystals(m1::Tema1* scene) {
 }
 
 void Hero::RenderHealthPoints(m1::Tema1* scene, const glm::vec3& color, int index) {
+	// render a single health square
 	float pointSize = 10.0f;
 	float spacing = 5.0f;
 	int pointPerRow = 10;
@@ -92,13 +95,14 @@ void Hero::RenderHealthPoints(m1::Tema1* scene, const glm::vec3& color, int inde
 }
 
 void Hero::DrawHealth(m1::Tema1* scene) {
+	// draw all 30 health square (ontc the right of the hero)
 	glm::vec3 color;
 
 	for (int i = 0; i < maxHealthPoints; i++) {
 		if (i < healthPoints)
-			color = Colors::GREEN;
+			color = Colors::GREEN; // remaining healthPoints
 		else
-			color = Colors::BLACK;
+			color = Colors::BLACK; // lost healthPoints
 		RenderHealthPoints(scene, color, i);
 	}
 }
@@ -120,6 +124,7 @@ int Hero::GetCurrentHand() {
 }
 
 glm::vec2 Hero::GetCenter() {
+	// get the center coordinates of the hero
 	glm::vec2 center;
 
 	center.x = position.x + size.x / 2.0f;
@@ -145,6 +150,7 @@ bool Hero::IsPointInside(float x, float y) {
 }
 
 void Hero::StartTurn() {
+	// increase maxHand up to 10 and refill currentHand at the start of a turn
 	if (maxHand < 10)
 		maxHand++;
 	currentHand = maxHand;
